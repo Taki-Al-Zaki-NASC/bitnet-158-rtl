@@ -69,6 +69,12 @@ All 5 test suites pass (`test_ternary_pe_corner_cases`, `test_pack_unpack_5_trit
 make sim
 ```
 
+### 3. Cloud Verification & Synthesis (Google Colab)
+
+Run full **Verilator lint + Icarus Verilog simulation + Yosys gate-level synthesis + pytest** in an isolated Google Colab sandbox without local EDA setup:
+
+- **[Open `colab/BitNet_RTL_Cloud_Verification.ipynb` in Google Colab](https://colab.research.google.com/github/takialzaki/bitnet-158-rtl/blob/main/colab/BitNet_RTL_Cloud_Verification.ipynb)**
+
 ---
 
 ## Contributing
