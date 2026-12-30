@@ -64,15 +64,16 @@ module tb_bitnet_tile;
             end
         end
 
-        s_valid_i   = 1'b1;
-        s_last_i    = 1'b1;
-        acc_clear_i = 1'b1;
+        s_valid_i   <= 1'b1;
+        s_last_i    <= 1'b1;
+        acc_clear_i <= 1'b1;
         @(posedge clk);
-        s_valid_i   = 1'b0;
-        s_last_i    = 1'b0;
-        acc_clear_i = 1'b0;
+        s_valid_i   <= 1'b0;
+        s_last_i    <= 1'b0;
+        acc_clear_i <= 1'b0;
 
-        wait (m_valid_o == 1'b1);
+        for (int cyc = 0; cyc < 20 && !m_valid_o; cyc++) @(posedge clk);
+        if (!m_valid_o) $fatal(1, "Timeout waiting for m_valid_o");
         @(posedge clk);
 
         for (int r = 0; r < ROWS; r++) begin

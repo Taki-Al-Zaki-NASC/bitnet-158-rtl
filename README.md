@@ -46,8 +46,13 @@ Instead of `INT8 × INT8` or `FP16` MAC arrays, each processing element reduces 
 | `rtl/ternary_pe.sv` | Multiplier-free ternary processing element |
 | `rtl/bitnet_dot_lane.sv` | Parameterized 16-lane combinational reduction chain + registered output & active counter |
 | `rtl/bitnet_tile_top.sv` | `4 × 16` inference tile with multi-cycle `INT24` accumulation and `INT8` saturation |
-| `tb/tb_bitnet_tile.sv` | Self-checking SystemVerilog testbench |
+| `rtl/trit_unpacker.sv` | Combinational 5-trit-per-byte (`1.60 bits/weight`) hardware decoder |
+| `rtl/int8_baseline_tile.sv` | `4 × 16` `INT8 × INT8` MAC baseline tile with matching handshake interface |
+| `tb/tb_bitnet_tile.sv` | Self-checking SystemVerilog testbench for `bitnet_tile_top` |
+| `tb/tb_trit_unpacker.sv` | Exhaustive 256-byte testbench for `trit_unpacker` |
+| `tb/tb_int8_baseline.sv` | Self-checking testbench for `int8_baseline_tile` |
 | `sim/bitnet_model.py` | Bit-true Python reference model, 5-trit packer/unpacker, and sparsity estimator |
+| `sim/demo_benchmark.py` | End-to-end `64 × 256` tiled matvec demo comparing storage, sparsity, and multiplier count |
 | `tests/test_bitnet_rtl.py` | `pytest` verification suite (corner cases, packing, saturation, 1,000-vector randomized test) |
 
 ---
@@ -69,7 +74,21 @@ All 5 test suites pass (`test_ternary_pe_corner_cases`, `test_pack_unpack_5_trit
 make sim
 ```
 
-### 3. Cloud Verification & Synthesis (Google Colab)
+Verified locally with Icarus Verilog 13.0 (`PASS: bitnet_tile_top verified (20 skipped ops)`, `PASS: trit_unpacker verified across all 256 byte values`, and `PASS: int8_baseline_tile verified`).
+
+### 3. End-to-End Tiled MatVec Demo (`64 × 256`)
+
+```bash
+make demo
+```
+
+Measured output on `64 × 256` ternary weights (`42%` target sparsity, `seed=42`):
+- **Bit-exact vs reference matmul:** `PASS (max diff = 0)`
+- **Zero-weight sparsity:** `41.97%` (`6,877 / 16,384` ops skipped)
+- **INT8 multipliers used:** `0` (vs `16,384` MACs in dense INT8)
+- **Weight storage (5-trit/byte):** `3,277 B` vs `16,384 B` INT8 (`5.00x` smaller, `1.600 bits/weight`)
+
+### 4. Cloud Verification & Synthesis (Google Colab)
 
 Run full **Verilator lint + Icarus Verilog simulation + Yosys gate-level synthesis + pytest** in an isolated Google Colab sandbox without local EDA setup:
 
@@ -79,7 +98,7 @@ Run full **Verilator lint + Icarus Verilog simulation + Yosys gate-level synthes
 
 ## Contributing
 
-Contributions are welcome — especially for Verilator/cocotb co-simulation targets, an on-chip 5-trit-per-byte hardware unpacker, or open-PDK (`Sky130` / `ASAP7`) synthesis area/power benchmarks. Open an issue or send a pull request.
+Contributions are welcome — especially for Verilator/cocotb co-simulation targets or open-PDK (`Sky130` / `ASAP7`) synthesis area/power benchmarks comparing `bitnet_tile_top` against `int8_baseline_tile`. Open an issue or send a pull request.
 
 ## License
 
