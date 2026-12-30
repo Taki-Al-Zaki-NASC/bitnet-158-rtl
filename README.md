@@ -27,6 +27,8 @@ make sim    # Simulate all RTL modules with Icarus Verilog (iverilog + vvp)
 
 ## Measured Demo Results (`64 × 256` MatVec)
 
+![64x256 Tiled MatVec Benchmark](assets/bitnet_benchmark.png)
+
 Running `make demo` (`42%` target sparsity, `seed=42`) compares `bitnet-158-rtl` against a dense `INT8` baseline:
 
 | Metric | Dense INT8 Baseline | `bitnet-158-rtl` |
@@ -39,6 +41,8 @@ Running `make demo` (`42%` target sparsity, `seed=42`) compares `bitnet-158-rtl`
 ---
 
 ## How It Works
+
+![bitnet_packed_tile Hardware Block Diagram](assets/bitnet_architecture.png)
 
 Each `4 × 16` hardware tile (`rtl/bitnet_tile_top.sv`) takes 16 `INT8` activations and `4 × 16` ternary weights, accumulates into `INT24`, and clamps back to `INT8`:
 
@@ -69,10 +73,11 @@ To save memory bandwidth, `sim/bitnet_model.py` packs **5 ternary weights into 1
 - `bitnet_dot_lane.sv` — 16-lane reduction + active-op counter
 - `bitnet_tile_top.sv` — `4 × 16` inference tile with AXI-Stream-style handshakes
 - `trit_unpacker.sv` — 5-trit-per-byte hardware decoder
+- `bitnet_packed_tile.sv` — Top-level wrapper streaming 5-trit-packed bytes into `bitnet_tile_top`
 - `int8_baseline_tile.sv` — `4 × 16` `INT8 × INT8` baseline tile
 
 **Simulation & Python (`tb/`, `sim/`, `tests/`)**
-- `tb/tb_bitnet_tile.sv`, `tb/tb_trit_unpacker.sv`, `tb/tb_int8_baseline.sv` — Self-checking SystemVerilog testbenches (verified with Icarus Verilog 13.0)
+- `tb/tb_bitnet_tile.sv`, `tb/tb_trit_unpacker.sv`, `tb/tb_bitnet_packed_tile.sv`, `tb/tb_int8_baseline.sv` — Self-checking SystemVerilog testbenches (verified with Icarus Verilog 13.0)
 - `sim/bitnet_model.py` — Bit-exact Python reference model and 5-trit packer/unpacker
 - `sim/demo_benchmark.py` — End-to-end `64 × 256` matvec demo
 - `tests/test_bitnet_rtl.py` — `pytest` suite (5 tests including 1,000 randomized vectors)
