@@ -38,6 +38,20 @@ Running `make demo` (`42%` target sparsity, `seed=42`) compares `bitnet-158-rtl`
 | **Zero-Weight Ops Skipped** | `0%` | **`41.97%` (`6,877 / 16,384`)** |
 | **Match vs Reference Matmul** | Exact | **Exact (`max diff = 0`)** |
 
+### FPGA Synthesis Comparison (Yosys 0.66, Xilinx 7-Series `xc7`)
+
+Measured with `make synth` (`synth_xilinx -family xc7` across `4 × 16` tiles):
+
+| Resource | `int8_baseline_tile` | `bitnet_tile_top` | `bitnet_packed_tile` |
+| :--- | :---: | :---: | :---: |
+| **`DSP48E1` (Hard Multipliers)** | `64` | **`0`** | **`0`** |
+| **LUTs (`LUT1`–`LUT6`)** | `283` | `2,032` | `2,543` |
+| **Flip-Flops (`FDCE`)** | `196` | `251` | `251` |
+| **`CARRY4`** | `32` | `827` | `827` |
+| **Input Buffers (`IBUF`)** | `646` | `262` (`2.47x` fewer) | **`238` (`2.71x` fewer)** |
+
+*Note: Replacing chained division-by-3 with a 243-entry LUT ROM in `rtl/trit_unpacker.sv` reduced each unpacker from `1,246` Yosys cells (`200 CARRY4`) to `72` cells (`0 CARRY4`, `39 LUTs`).*
+
 ---
 
 ## How It Works

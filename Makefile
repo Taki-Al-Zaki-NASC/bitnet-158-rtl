@@ -1,4 +1,4 @@
-.PHONY: test sim demo clean
+.PHONY: test sim demo synth clean
 
 test:
 	python -m pytest -v
@@ -15,6 +15,11 @@ sim:
 
 demo:
 	python -m sim.demo_benchmark
+
+synth:
+	yosys -p "read_verilog -sv rtl/bitnet_pkg.sv rtl/ternary_pe.sv rtl/bitnet_dot_lane.sv rtl/bitnet_tile_top.sv; synth_xilinx -family xc7 -top bitnet_tile_top; stat"
+	yosys -p "read_verilog -sv rtl/bitnet_pkg.sv rtl/ternary_pe.sv rtl/bitnet_dot_lane.sv rtl/bitnet_tile_top.sv rtl/trit_unpacker.sv rtl/bitnet_packed_tile.sv; synth_xilinx -family xc7 -top bitnet_packed_tile; stat"
+	yosys -p "read_verilog -sv rtl/int8_baseline_tile.sv; synth_xilinx -family xc7 -top int8_baseline_tile; stat"
 
 clean:
 	rm -rf __pycache__ .pytest_cache *.vvp *.vcd
